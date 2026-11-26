@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Создание тикета — EDU</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="app-page">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></span>
+        <span class="brand-name">EDU</span>
+        <span class="brand-divider"></span>
+        <span class="brand-caption">Отслеживание тикетов</span>
+      </div>
+      <div class="profile">
+        <span class="avatar">ИФ</span>
+        <div class="profile-text">
+          <span class="profile-name">Имя Ф.</span>
+          <span class="profile-role" id="roleLabel">Тестировщик</span>
+        </div>
+      </div>
+    </header>
+    <div class="workspace">
+      <nav class="nav">
+        <span class="nav-title">Навигация</span>
+        <div class="nav-section" data-role-only="manager">
+          <span class="nav-section-title">Менеджер</span>
+          <a class="nav-item" href="admin.html">Панель управления</a>
+        </div>
+        <div class="nav-section">
+          <span class="nav-section-title">Основные</span>
+          <a class="nav-item is-active" href="tickets.html">Тикеты</a>
+        </div>
+      </nav>
+      <main class="content">
+        <form class="ticket-form" action="tickets.html" method="get">
+          <div class="breadcrumbs">
+            <a href="tickets.html">Тикеты</a>
+            <span>›</span>
+            <span>Новый тикет</span>
+          </div>
+          <div class="page-header">
+            <div class="heading">
+              <h1 class="page-title">Создание тикета</h1>
+              <p class="page-description">Зафиксируйте проблему так, чтобы её можно было воспроизвести и проверить</p>
+            </div>
+          </div>
+          <div class="editor">
+            <div class="main-column">
+              <section class="card">
+                <h2 class="card-title">1. Проблема</h2>
+                <div class="field">
+                  <label class="field-label" for="title">Название *</label>
+                  <input class="control" id="title" name="title" placeholder="Текст" required>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="description">Описание проблемы *</label>
+                  <textarea class="control" id="description" name="description" placeholder="Текст" required></textarea>
+                </div>
+              </section>
+              <section class="card">
+                <h2 class="card-title">2. Воспроизведение и результат</h2>
+                <div class="field">
+                  <label class="field-label" for="steps">Шаги воспроизведения *</label>
+                  <textarea class="control" id="steps" name="steps" placeholder="1. Шаг&#10;2. Шаг" required></textarea>
+                </div>
+                <div class="row">
+                  <div class="field">
+                    <label class="field-label" for="expected">Ожидаемый результат *</label>
+                    <textarea class="control" id="expected" name="expected" placeholder="Что должно произойти" required></textarea>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="actual">Фактический результат *</label>
+                    <textarea class="control" id="actual" name="actual" placeholder="Что происходит сейчас" required></textarea>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="field-label">Вложения</span>
+                  <label class="dropzone" for="attachments">
+                    <svg class="dropzone-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
+                    <span>Перетащите файлы или выберите на компьютере</span>
+                  </label>
+                  <input class="visually-hidden" id="attachments" name="attachments" type="file" multiple>
+                </div>
+              </section>
+            </div>
+            <div class="side-column">
+              <section class="card">
+                <h2 class="card-title">Параметры тикета</h2>
+                <div class="field">
+                  <label class="field-label" for="project">Проект *</label>
+                  <select class="control" id="project" name="project" required>
+                    <option value="Marketplace" selected>Marketplace</option>
+                    <option value="NeMarketplace">NeMarketplace</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="status">Статус *</label>
+                  <select class="control" id="status" name="status" required>
+                    <option value="fix" selected>Требует исправления</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="priority">Приоритет *</label>
+                  <select class="control" id="priority" name="priority" required>
+                    <option value="High">Высокий</option>
+                    <option value="Medium" selected>Средний</option>
+                    <option value="Low">Низкий</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="software">ПО *</label>
+                  <select class="control" id="software" name="software" required>
+                    <option value="" disabled selected>Выберите ПО</option>
+                    <option value="server">Сервер</option>
+                    <option value="web">Веб-клиент</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="release">Релиз обнаружения *</label>
+                  <select class="control" id="release" name="release" required>
+                    <option value="" disabled selected>Выберите релиз</option>
+                    <option value="1.2.2">v1.2.2</option>
+                    <option value="1.2.3">v1.2.3</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="deadline">Дедлайн</label>
+                  <input class="control" id="deadline" name="deadline" type="date">
+                </div>
+              </section>
+              <div class="actions">
+                <button class="button button-primary button-block" type="submit">+ Создать тикет</button>
+                <a class="button button-block" href="tickets.html">Отмена</a>
+              </div>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="role.js"></script>
+</body>
+</html>

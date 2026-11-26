@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Список тикетов — EDU</title>
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="components.css" />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <div class="app-page">
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-mark"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+              />
+              <path
+                d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"
+              />
+              <path
+                d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"
+              /></svg
+          ></span>
+          <span class="brand-name">EDU</span>
+          <span class="brand-divider"></span>
+          <span class="brand-caption">Сервис отслеживания тикетов</span>
+        </div>
+        <div class="profile">
+          <span class="avatar">ИФ</span>
+          <div class="profile-text">
+            <span class="profile-name">Имя Ф.</span>
+            <span class="profile-role" id="roleLabel">Тестировщик</span>
+          </div>
+        </div>
+      </header>
+      <div class="workspace">
+        <nav class="nav">
+          <span class="nav-title">Навигация</span>
+          <div class="nav-section" data-role-only="manager">
+            <span class="nav-section-title">Менеджер</span>
+            <a class="nav-item" href="admin.html">Панель управления</a>
+          </div>
+          <div class="nav-section">
+            <span class="nav-section-title">Основные</span>
+            <a class="nav-item is-active" href="tickets.html">Тикеты</a>
+          </div>
+        </nav>
+        <main class="content">
+          <div class="page-header">
+            <div class="heading">
+              <h1 class="page-title">Список тикетов</h1>
+              <p class="page-description">
+                Все тикеты команды в одном рабочем пространстве
+              </p>
+            </div>
+            <a
+              class="button button-primary"
+              href="create-ticket.html"
+              data-role-only="tester"
+              >+ Создать тикет</a
+            >
+          </div>
+          <div class="toolbar">
+            <input
+              class="control"
+              type="search"
+              placeholder="Поиск по названию"
+            />
+            <button class="button" type="button" id="openFilterBtn">
+              Фильтрация
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Название</th>
+                  <th>Проект</th>
+                  <th>Приоритет</th>
+                  <th>Статус</th>
+                  <th>Дедлайн</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>
+                    <a href="edit-ticket.html"
+                      >Кнопка «Подтвердить заказ» не создаёт заказ</a
+                    >
+                  </td>
+                  <td>Marketplace</td>
+                  <td><span class="priority-high">Высокий</span></td>
+                  <td>
+                    <span class="badge badge-success"
+                      >Готово к тестированию</span
+                    >
+                  </td>
+                  <td>31.03.2026</td>
+                </tr>
+                <tr>
+                  <td>101</td>
+                  <td>
+                    <a href="edit-ticket.html"
+                      >Не работает то что должно работать</a
+                    >
+                  </td>
+                  <td>NeMarketplace</td>
+                  <td><span class="priority-medium">Средний</span></td>
+                  <td>
+                    <span class="badge badge-warning">Требует исправления</span>
+                  </td>
+                  <td>31.03.2026</td>
+                </tr>
+                <tr>
+                  <td>2001</td>
+                  <td>
+                    <a href="edit-ticket.html"
+                      >Кнопка красная а надо не красную</a
+                    >
+                  </td>
+                  <td>NePridumal</td>
+                  <td><span class="priority-low">Низкий</span></td>
+                  <td><span class="badge badge-primary">В работе</span></td>
+                  <td>31.03.2026</td>
+                </tr>
+                <tr>
+                  <td>2002</td>
+                  <td>
+                    <a href="edit-ticket.html"
+                      >Кнопка красная а надо не красную</a
+                    >
+                  </td>
+                  <td>NePridumal</td>
+                  <td><span class="priority-low">Низкий</span></td>
+                  <td><span class="badge badge-primary">В работе</span></td>
+                  <td>31.03.2026</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="table-footer">Всего тикетов: 20</div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="filterModal" hidden>
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title">Фильтрация</h2>
+          <button class="button" type="button" id="closeFilterBtn">✕</button>
+        </div>
+        <div class="field">
+          <label class="field-label">Проект</label>
+          <select class="control">
+            <option>Marketplace</option>
+            <option>NeMarketplace</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Статус</label>
+          <select class="control">
+            <option>Требует исправления</option>
+            <option>В работе</option>
+            <option>Готово к тестированию</option>
+            <option>Закрыт</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Приоритет</label>
+          <select class="control">
+            <option>Высокий</option>
+            <option>Средний</option>
+            <option>Низкий</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">ПО</label>
+          <select class="control">
+            <option>ПО не выбрано</option>
+            <option>Сервер</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Ответственный</label>
+          <select class="control">
+            <option>Фильтр не выбран</option>
+            <option>Илья Соколов</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Дедлайн</label>
+          <input class="control" type="date" value="2026-03-31" />
+        </div>
+        <div class="field">
+          <label class="field-label">Релиз обнаружения</label>
+          <select class="control">
+            <option>v2.4.0</option>
+            <option>v1.2.3</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button class="button" type="button">Сбросить</button>
+          <div class="modal-footer-right">
+            <button class="button" type="button" id="cancelFilterBtn">
+              Отмена
+            </button>
+            <button
+              class="button button-primary"
+              type="button"
+              id="applyFilterBtn"
+            >
+              Применить
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="role.js"></script>
+    <script>
+      const modal = document.getElementById("filterModal");
+      document.getElementById("openFilterBtn").onclick = () =>
+        (modal.hidden = false);
+      document.getElementById("closeFilterBtn").onclick = () =>
+        (modal.hidden = true);
+      document.getElementById("cancelFilterBtn").onclick = () =>
+        (modal.hidden = true);
+      document.getElementById("applyFilterBtn").onclick = () =>
+        (modal.hidden = true);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — EDU</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+  <div class="auth-page">
+    <header class="auth-header">
+      <div class="brand">
+        <span class="brand-mark"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></span>
+        <span class="brand-name">EDU</span>
+        <span class="brand-divider"></span>
+        <span class="brand-caption">Отслеживание тикетов</span>
+      </div>
+    </header>
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="heading">
+          <h1 class="page-title">Регистрация</h1>
+          <p class="page-description">Все поля обязательны</p>
+        </div>
+        <form class="auth-form" action="tickets.html" method="get">
+          <div class="field">
+            <label class="field-label" for="email">Электронная почта</label>
+            <input class="control" id="email" name="email" type="email" placeholder="Введите адрес электронной почты" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="password">Пароль</label>
+            <input class="control" id="password" name="password" type="password" placeholder="Введите пароль" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="confirm">Подтвердите пароль</label>
+            <input class="control" id="confirm" name="confirm" type="password" placeholder="Повторите пароль" required>
+          </div>
+          <div class="auth-actions">
+            <button class="button button-primary button-block" type="submit">Зарегистрироваться</button>
+            <a class="button button-block" href="login.html">Уже есть аккаунт? Войти</a>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
