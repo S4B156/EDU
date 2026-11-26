@@ -3195,29 +3195,35 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Arlan\\.nuget\\packages\\": {}
+    "C:\\Users\\Mi\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Arlan\\Documents\\University\\backend-dot-net\\EDU\\EDU\\back\\EDU.csproj",
+      "projectUniqueName": "C:\\Users\\Mi\\KT-4890\\EDU\\EDU\\back\\EDU.csproj",
       "projectName": "EDU",
-      "projectPath": "D:\\Arlan\\Documents\\University\\backend-dot-net\\EDU\\EDU\\back\\EDU.csproj",
-      "packagesPath": "C:\\Users\\Arlan\\.nuget\\packages\\",
-      "outputPath": "D:\\Arlan\\Documents\\University\\backend-dot-net\\EDU\\EDU\\back\\obj\\",
+      "projectPath": "C:\\Users\\Mi\\KT-4890\\EDU\\EDU\\back\\EDU.csproj",
+      "packagesPath": "C:\\Users\\Mi\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Mi\\KT-4890\\EDU\\EDU\\back\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\Arlan\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\Mi\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net9.0": {
-          "framework": "net9.0",
           "targetAlias": "net9.0",
           "projectReferences": {}
         }
@@ -3236,7 +3242,6 @@
     },
     "frameworks": {
       "net9.0": {
-        "framework": "net9.0",
         "targetAlias": "net9.0",
         "dependencies": {
           "BCrypt.Net-Next": {
@@ -3277,7 +3282,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.318/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

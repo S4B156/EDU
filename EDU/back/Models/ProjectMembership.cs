@@ -15,4 +15,6 @@ public class ProjectMembership
     public List<Role> Roles { get; set; } = new();
 
     public DateTime JoinedAt { get; set; }
+
+    public bool HasRole(Role role) => Roles.Contains(role);
 }

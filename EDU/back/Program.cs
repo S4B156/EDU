@@ -17,7 +17,8 @@ builder.Services.AddControllers()
     });
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
-
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IProjects, ProjectsService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
