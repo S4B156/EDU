@@ -23,4 +23,6 @@ public class User
     public ICollection<HistoryEntry> HistoryEntries { get; set; } = new List<HistoryEntry>();
 
     public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+    
+    public bool VerifyPassword(string raw) => BCrypt.Net.BCrypt.Verify(raw, PasswordHash);
 }
