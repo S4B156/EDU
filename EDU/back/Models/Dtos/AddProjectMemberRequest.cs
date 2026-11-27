@@ -5,9 +5,8 @@ namespace EDU.Models.Dtos;
 
 public class AddProjectMemberRequest
 {
-    [Required]
     public Guid UserId { get; set; }
 
-    [Required, MinLength(1)]
+    [MinLength(1, ErrorMessage = "Нужна хотя бы одна роль")]
     public List<Role> Roles { get; set; } = new();
 }

@@ -5,7 +5,12 @@ namespace EDU.Models.Dtos;
 
 public class RegisterRequest
 {
-    [Required, MaxLength(200)] public string? Name { get; set; }
-    [Required, EmailAddress] public string? Email { get; set; }
-    [Required, ValidPassword] public string? Password { get; set; }
+    [Required, MaxLength(200)]
+    public string? Name { get; set; }
+
+    [Required, EmailAddress, MaxLength(320)]
+    public string? Email { get; set; }
+
+    [Required, ValidPassword]
+    public string? Password { get; set; }
 }

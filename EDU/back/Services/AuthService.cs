@@ -1,10 +1,9 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using EDU.Data;
 using EDU.Models;
 using EDU.Models.Dtos;
-using EDU.Models.Enums;
 using EDU.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;

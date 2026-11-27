@@ -4,8 +4,7 @@ namespace EDU.Models.Dtos;
 
 public class LoginRequest
 {
-    [Required]
-    [EmailAddress]
+    [Required, EmailAddress]
     public string? Email { get; set; }
 
     [Required]

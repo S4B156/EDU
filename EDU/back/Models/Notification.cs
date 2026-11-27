@@ -13,4 +13,6 @@ public class Notification
     public string Message { get; set; } = null!;
     public bool Read { get; set; }
     public DateTime CreatedAt { get; set; }
+
+    public void MarkAsRead() => Read = true;
 }

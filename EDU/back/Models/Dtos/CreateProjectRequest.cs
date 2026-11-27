@@ -10,6 +10,6 @@ public class CreateProjectRequest
     [Required, MaxLength(4000)]
     public string? Description { get; set; }
 
-    [MaxLength(2000), Url]
+    [MaxLength(2000)]
     public string? RepositoryUrl { get; set; }
 }

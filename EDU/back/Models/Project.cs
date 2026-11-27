@@ -14,16 +14,14 @@ public class Project
     public int LastBugNumber { get; set; }
 
     public ICollection<ProjectMembership> Members { get; set; } = new List<ProjectMembership>();
-
     public ICollection<Release> Releases { get; set; } = new List<Release>();
-
     public ICollection<Bug> Bugs { get; set; } = new List<Bug>();
 
-    public void Update(string name, string description, string? repoUrl)
+    public void Update(string name, string description, string? repositoryUrl)
     {
         Name = name.Trim();
         Description = description.Trim();
-        RepositoryUrl = string.IsNullOrWhiteSpace(repoUrl) ? null : repoUrl.Trim();
+        RepositoryUrl = string.IsNullOrWhiteSpace(repositoryUrl) ? null : repositoryUrl.Trim();
     }
 
     public void Archive() => Archived = true;
@@ -32,13 +30,6 @@ public class Project
 
     public ProjectMembership AddMember(User user, IEnumerable<Role> roles)
     {
-        var distinctRoles = roles.Distinct().ToList();
-        if (distinctRoles.Count == 0)
-            throw new ArgumentException("Участнику должна быть назначена хотя бы одна роль.", nameof(roles));
-
-        if (IsMember(user.Id))
-            throw new InvalidOperationException("Пользователь уже является участником ПО.");
-
         var membership = new ProjectMembership
         {
             Id = Guid.NewGuid(),
@@ -46,64 +37,50 @@ public class Project
             Project = this,
             UserId = user.Id,
             User = user,
-            Roles = distinctRoles,
+            Roles = roles.Distinct().ToList(),
             JoinedAt = DateTime.UtcNow
         };
-
         Members.Add(membership);
         return membership;
     }
 
     public void ChangeRoles(Guid userId, IEnumerable<Role> roles)
     {
-        var distinctRoles = roles.Distinct().ToList();
-        if (distinctRoles.Count == 0)
-            throw new ArgumentException("Участнику должна быть назначена хотя бы одна роль.", nameof(roles));
-
         var membership = Members.FirstOrDefault(m => m.UserId == userId)
-            ?? throw new KeyNotFoundException("Участник не найден в данном ПО.");
-
-        membership.Roles = distinctRoles;
+            ?? throw new InvalidOperationException("РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ СѓС‡Р°СЃС‚РІСѓРµС‚ РІ РџРћ");
+        membership.Roles = roles.Distinct().ToList();
     }
 
     public void RemoveMember(Guid userId)
     {
-        var membership = Members.FirstOrDefault(m => m.UserId == userId)
-            ?? throw new KeyNotFoundException("Участник не найден в данном ПО.");
-
-        Members.Remove(membership);
+        var membership = Members.FirstOrDefault(m => m.UserId == userId);
+        if (membership != null)
+            Members.Remove(membership);
     }
 
     public bool IsMember(Guid userId) => Members.Any(m => m.UserId == userId);
 
     public bool HasRole(Guid userId, Role role) =>
-        Members.Any(m => m.UserId == userId && m.HasRole(role));
+        Members.Any(m => m.UserId == userId && m.Roles.Contains(role));
 
-    public int CountMembersWithRole(Role role) =>
-        Members.Count(m => m.HasRole(role));
+    public int CountMembersWithRole(Role role) => Members.Count(m => m.Roles.Contains(role));
 
-    public Release AddRelease(string version, string description, DateOnly? date)
+    public Release AddRelease(string version, string? description, DateOnly? releaseDate)
     {
-        var trimmedVersion = version.Trim();
-        if (Releases.Any(r => r.Version.Equals(trimmedVersion, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidOperationException($"Релиз с версией '{trimmedVersion}' уже существует в данном ПО.");
-
         var release = new Release
         {
             Id = Guid.NewGuid(),
             ProjectId = Id,
             Project = this,
-            Version = trimmedVersion,
-            Description = description.Trim(),
-            ReleaseDate = date
+            Version = version.Trim(),
+            Description = description?.Trim() ?? "",
+            ReleaseDate = releaseDate
         };
-
         Releases.Add(release);
         return release;
     }
 
-    public Release? FindRelease(Guid releaseId) =>
-        Releases.FirstOrDefault(r => r.Id == releaseId);
+    public Release? FindRelease(Guid releaseId) => Releases.FirstOrDefault(r => r.Id == releaseId);
 
     public int NextBugNumber() => ++LastBugNumber;
 }

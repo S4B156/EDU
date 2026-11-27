@@ -1,11 +1,19 @@
-﻿using EDU.Models.Dtos;
-using EDU.Models.Enums;
+using EDU.Models.Dtos;
 
 namespace EDU.Services;
 
+public enum ProjectOperationStatus
+{
+    Success,
+    NotFound,
+    Forbidden,
+    AlreadyExists,
+    ProjectArchived,
+    InvalidOperation
+}
+
 public interface IProjects
 {
-
     Task<(ProjectOperationStatus Status, ProjectDetailsResponse? Project)> CreateProjectAsync(
         Guid creatorId, CreateProjectRequest request);
 
@@ -20,7 +28,6 @@ public interface IProjects
     Task<ProjectOperationStatus> ArchiveProjectAsync(Guid projectId, Guid actorId);
 
     Task<ProjectOperationStatus> UnarchiveProjectAsync(Guid projectId, Guid actorId);
-
 
     Task<(ProjectOperationStatus Status, ProjectMemberResponse? Member)> AddMemberAsync(
         Guid projectId, Guid actorId, AddProjectMemberRequest request);
