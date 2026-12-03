@@ -5,10 +5,13 @@ namespace EDU.Options;
 public class JwtOptions
 {
     public const string SectionName = "Jwt";
-
+    
     [Required, MinLength(32)]
-    public string Key { get; set; } = null!;
-
-    [Range(1, 10080)]
-    public int AccessTokenLifetimeMinutes { get; set; } = 480;
+    public string Key { get; set; } = string.Empty;
+ 
+    [Range(1, int.MaxValue)]
+    public int AccessTokenLifetimeMinutes { get; set; } = 1;
+ 
+    [Range(1, int.MaxValue)]
+    public int RefreshTokenLifetimeDays { get; set; } = 7;
 }

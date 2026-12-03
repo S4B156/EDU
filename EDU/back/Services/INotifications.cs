@@ -1,12 +1,7 @@
 using EDU.Models.Dtos;
+using EDU.Models.Enums;
 
 namespace EDU.Services;
-
-public enum NotificationOperationStatus
-{
-    Success,
-    NotFound
-}
 
 public interface INotifications
 {

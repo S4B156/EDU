@@ -1,5 +1,6 @@
 using EDU.Extensions;
 using EDU.Models.Dtos;
+using EDU.Models.Enums;
 using EDU.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

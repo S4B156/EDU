@@ -17,6 +17,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<FixReview> FixReviews => Set<FixReview>();
     public DbSet<HistoryEntry> HistoryEntries => Set<HistoryEntry>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<BugAttachment> BugAttachments => Set<BugAttachment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
