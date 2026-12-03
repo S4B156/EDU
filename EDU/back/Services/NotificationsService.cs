@@ -1,6 +1,7 @@
 using EDU.Data;
 using EDU.Models;
 using EDU.Models.Dtos;
+using EDU.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace EDU.Services;

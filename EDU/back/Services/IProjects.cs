@@ -1,16 +1,7 @@
 using EDU.Models.Dtos;
+using EDU.Models.Enums;
 
 namespace EDU.Services;
-
-public enum ProjectOperationStatus
-{
-    Success,
-    NotFound,
-    Forbidden,
-    AlreadyExists,
-    ProjectArchived,
-    InvalidOperation
-}
 
 public interface IProjects
 {
