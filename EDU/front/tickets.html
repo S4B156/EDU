@@ -9,6 +9,14 @@
     <link rel="stylesheet" href="app.css" />
   </head>
   <body>
+    <div class="profile">
+  <span class="avatar">ИФ</span>
+  <div class="profile-text">
+    <span class="profile-name">Имя Ф.</span>
+    <span class="profile-role" id="roleLabel">Тестировщик</span>
+  </div>
+  <button class="button" type="button" id="logoutBtn">Выйти</button>
+</div>
     <div class="app-page">
       <header class="app-header">
         <div class="brand">
@@ -244,5 +252,8 @@
       document.getElementById("applyFilterBtn").onclick = () =>
         (modal.hidden = true);
     </script>
+    <script src="api.js"></script>
+<script src="session.js"></script>
+<script src="role.js"></script>
   </body>
 </html>

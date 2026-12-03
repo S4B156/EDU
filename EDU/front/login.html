@@ -24,23 +24,71 @@
           <h1 class="page-title">Авторизация</h1>
           <p class="page-description">Войдите, чтобы продолжить работу</p>
         </div>
-        <form class="auth-form" action="tickets.html" method="get">
+
+        <div class="auth-alert auth-alert-error" id="authAlert" hidden></div>
+
+        <form class="auth-form" id="loginForm" novalidate>
           <div class="field">
             <label class="field-label" for="email">Электронная почта</label>
-            <input class="control" id="email" name="email" type="email" placeholder="Введите адрес электронной почты" required>
+            <input class="control" id="email" name="email" type="email" autocomplete="email" placeholder="Введите адрес электронной почты" required>
           </div>
           <div class="field">
             <label class="field-label" for="password">Пароль</label>
-            <input class="control" id="password" name="password" type="password" placeholder="Введите пароль" required>
+            <input class="control" id="password" name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required>
           </div>
-          <a class="auth-link" href="#">Забыли пароль?</a>
           <div class="auth-actions">
-            <button class="button button-primary button-block" type="submit">Войти</button>
+            <button class="button button-primary button-block" id="submitBtn" type="submit">Войти</button>
             <a class="button button-block" href="register.html">Регистрация</a>
           </div>
         </form>
       </div>
     </main>
   </div>
+
+  <script src="api.js"></script>
+  <script>
+    if (EduApi.storage.hasSession()) {
+      window.location.replace('tickets.html');
+    }
+
+    const form = document.getElementById('loginForm');
+    const alertBox = document.getElementById('authAlert');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function showError(message) {
+      alertBox.textContent = message;
+      alertBox.hidden = false;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.hidden = true;
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        showError('Введите электронную почту и пароль.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Вход...';
+
+      try {
+        await EduApi.login({ email, password });
+        window.location.href = 'tickets.html';
+      } catch (err) {
+        if (err instanceof EduApi.ApiError) {
+          showError(err.message);
+        } else {
+          showError('Не удалось подключиться к серверу. Проверьте, запущен ли бэкенд.');
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Войти';
+      }
+    });
+  </script>
 </body>
 </html>
