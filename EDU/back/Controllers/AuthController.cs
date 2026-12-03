@@ -24,15 +24,42 @@ public class AuthController(IAuthService auth) : ControllerBase
     }
 
     [HttpPost("login")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        var token = await auth.LoginAsync(request);
+        var tokens = await auth.LoginAsync(request);
 
-        return token == null
+        return tokens == null
             ? Unauthorized(new { error = "Неверный email или пароль" })
-            : Ok(new { accessToken = token });
+            : Ok(tokens);
+    }
+
+    [HttpPost("refresh")]
+    [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Refresh([FromBody] RefreshRequest? request)
+    {
+        if (string.IsNullOrWhiteSpace(request?.RefreshToken))
+            return Unauthorized(new { error = "Refresh token обязателен" });
+
+        var tokens = await auth.RefreshAsync(request.RefreshToken);
+        return tokens == null
+            ? Unauthorized(new { error = "Недействительный или просроченный refresh token" })
+            : Ok(tokens);
+    }
+
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Logout([FromBody] RefreshRequest? request)
+    {
+        if (string.IsNullOrWhiteSpace(request?.RefreshToken))
+            return Unauthorized(new { error = "Refresh token обязателен" });
+
+        return await auth.LogoutAsync(request.RefreshToken)
+            ? Ok()
+            : Unauthorized(new { error = "Недействительный или просроченный refresh token" });
     }
 
     [Authorize]
