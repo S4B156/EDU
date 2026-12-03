@@ -1,5 +1,6 @@
 ﻿using EDU.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace EDU.Data;
 
@@ -16,10 +17,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<FixReview> FixReviews => Set<FixReview>();
     public DbSet<HistoryEntry> HistoryEntries => Set<HistoryEntry>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<BugAttachment> BugAttachments => Set<BugAttachment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<BugAttachment>(b =>
+        {
+            b.HasKey(a => a.Id);
+            b.Property(a => a.FileName).HasMaxLength(255).IsRequired();
+            b.Property(a => a.ContentType).HasMaxLength(50).IsRequired();
+            b.Property(a => a.Content).HasColumnType("bytea").IsRequired();
+            b.HasIndex(a => a.BugId);
+            b.HasOne<Bug>().WithMany().HasForeignKey(a => a.BugId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne<User>().WithMany().HasForeignKey(a => a.UploadedById).OnDelete(DeleteBehavior.Restrict);
+        });
 
         modelBuilder.Entity<User>(b =>
         {
