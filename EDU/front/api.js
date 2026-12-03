@@ -1,6 +1,6 @@
 (() => {
 
-  const API_BASE_URL = 'http://localhost:5298';
+  const API_BASE_URL = 'http://localhost:5000';
 
   const ACCESS_KEY = 'edu_access_token';
   const REFRESH_KEY = 'edu_refresh_token';

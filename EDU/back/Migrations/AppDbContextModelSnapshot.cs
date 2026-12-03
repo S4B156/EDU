@@ -160,6 +160,47 @@ namespace EDU.Migrations
                     b.ToTable("bugs", (string)null);
                 });
 
+            modelBuilder.Entity("EDU.Models.BugAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BugId")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("Size")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UploadedById")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BugId");
+
+                    b.HasIndex("UploadedById");
+
+                    b.ToTable("BugAttachments");
+                });
+
             modelBuilder.Entity("EDU.Models.Comment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -395,6 +436,28 @@ namespace EDU.Migrations
                     b.ToTable("project_memberships", (string)null);
                 });
 
+            modelBuilder.Entity("EDU.Models.RefreshToken", b =>
+                {
+                    b.Property<string>("Token")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Token");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("refresh_tokens", (string)null);
+                });
+
             modelBuilder.Entity("EDU.Models.Release", b =>
                 {
                     b.Property<Guid>("Id")
@@ -507,6 +570,21 @@ namespace EDU.Migrations
                     b.Navigation("Project");
 
                     b.Navigation("TargetRelease");
+                });
+
+            modelBuilder.Entity("EDU.Models.BugAttachment", b =>
+                {
+                    b.HasOne("EDU.Models.Bug", null)
+                        .WithMany()
+                        .HasForeignKey("BugId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EDU.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EDU.Models.Comment", b =>
@@ -661,6 +739,15 @@ namespace EDU.Migrations
                     b.Navigation("Project");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("EDU.Models.RefreshToken", b =>
+                {
+                    b.HasOne("EDU.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EDU.Models.Release", b =>
