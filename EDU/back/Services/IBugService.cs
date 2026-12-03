@@ -1,5 +1,5 @@
-﻿namespace EDU.Services;
-
+﻿using EDU.Models.Dtos;
+using EDU.Models.Enums;
 
 namespace EDU.Services;
 

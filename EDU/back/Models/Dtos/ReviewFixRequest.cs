@@ -1,4 +1,5 @@
-﻿using EDU.Models.Enums;
+﻿using System.ComponentModel.DataAnnotations;
+using EDU.Models.Enums;
 
 namespace EDU.Models.Dtos;
 

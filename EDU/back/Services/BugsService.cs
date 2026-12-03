@@ -1,9 +1,9 @@
-﻿namespace EDU.Services;
-
-using global::EDU.Data;
-using global::EDU.Models;
-using global::EDU.Models.Dtos;
-using global::EDU.Models.Enums;
+﻿using EDU.Data;
+using EDU.Models;
+using EDU.Models.Dtos;
+using EDU.Models.Enums;
+using EDU.Models.ValuesObject;
+using Microsoft.EntityFrameworkCore;
 
 namespace EDU.Services;
 
@@ -26,12 +26,10 @@ public class BugsService(AppDbContext db) : IBugsService
         if (!await ReleaseExistsAsync(projectId, request.FoundInReleaseId!.Value))
             return (ProjectOperationStatus.InvalidOperation, null);
 
-        var number = (await db.Bugs
-            .Where(b => b.ProjectId == projectId)
-            .MaxAsync(b => (int?)b.Number) ?? 0) + 1;
+        var number = project.NextBugNumber();
 
         var now = DateTime.UtcNow;
-        var bug = new Bug
+        var bug = new Bug()
         {
             Id = Guid.NewGuid(),
             ProjectId = projectId,
@@ -72,10 +70,10 @@ public class BugsService(AppDbContext db) : IBugsService
         if (!await db.Projects.AnyAsync(p => p.Id == projectId))
             return (ProjectOperationStatus.NotFound, null);
 
-        if (!await db.ProjectMembers.AnyAsync(m => m.ProjectId == projectId && m.UserId == userId))
+        if (!await db.ProjectMemberships.AnyAsync(m => m.ProjectId == projectId && m.UserId == userId))
             return (ProjectOperationStatus.Forbidden, null);
 
-        var query = db.Bugs.Where(b => b.ProjectId == projectId);
+        var query = db.Bugs.AsNoTracking().Where(b => b.ProjectId == projectId);
 
         if (filter.Status is { } status)
             query = query.Where(b => b.Status == status);
@@ -236,7 +234,7 @@ public class BugsService(AppDbContext db) : IBugsService
             SubmittedAt = DateTime.UtcNow,
             Comment = request.Comment,
             Links = request.Links
-                .Select(l => new ChangeLink { Type = l.Type!.Value, Url = l.Url })
+                .Select(l => new ChangeLink() { Type = l.Type!.Value, Url = l.Url })
                 .ToList()
         });
 
@@ -267,12 +265,12 @@ public class BugsService(AppDbContext db) : IBugsService
         if (fix is null)
             return (ProjectOperationStatus.InvalidOperation, null);
 
-        var testers = members.Count(m => m.Roles.Contains(Role.Tester));
+        var testers = members.Count(m => m.HasRole(Role.Tester));
         if (fix.DeveloperId == actorId && testers > 1)
             return (ProjectOperationStatus.Forbidden, null);
 
         var verdict = request.Verdict!.Value;
-        fix.Review = new FixReview
+        var review = new FixReview
         {
             Id = Guid.NewGuid(),
             Verdict = verdict,
@@ -280,6 +278,9 @@ public class BugsService(AppDbContext db) : IBugsService
             ReviewerId = actorId,
             ReviewedAt = DateTime.UtcNow
         };
+
+        fix.Review = review;
+        db.Add(review);
 
         if (verdict == ReviewVerdict.Accepted)
         {
@@ -389,15 +390,16 @@ public class BugsService(AppDbContext db) : IBugsService
             return (status, null);
 
         var history = await db.HistoryEntries
+            .AsNoTracking()
             .Where(h => h.BugId == bugId)
             .OrderBy(h => h.CreatedAt)
-            .Select(h => new BugHistoryResponse(h.Id, h.UserId, h.Field, h.OldValue, h.NewValue, h.CreatedAt))
+            .Select(h => new BugHistoryResponse(h.Id, h.InitiatorId, h.Field, h.OldValue, h.NewValue, h.CreatedAt))
             .ToListAsync();
 
         return (ProjectOperationStatus.Success, history);
     }
 
-    private async Task<(ProjectOperationStatus Status, Bug? Bug, List<ProjectMember> Members)> OpenAsync(
+    private async Task<(ProjectOperationStatus Status, Bug? Bug, List<ProjectMembership> Members)> OpenAsync(
         Guid bugId, Guid userId, bool forWrite)
     {
         var bug = await db.Bugs
@@ -421,14 +423,14 @@ public class BugsService(AppDbContext db) : IBugsService
         return (ProjectOperationStatus.Success, bug, members);
     }
 
-    private Task<List<ProjectMember>> GetMembersAsync(Guid projectId) =>
-        db.ProjectMembers.Where(m => m.ProjectId == projectId).ToListAsync();
+    private Task<List<ProjectMembership>> GetMembersAsync(Guid projectId) =>
+        db.ProjectMemberships.AsNoTracking().Where(m => m.ProjectId == projectId).ToListAsync();
 
     private Task<bool> ReleaseExistsAsync(Guid projectId, Guid releaseId) =>
         db.Releases.AnyAsync(r => r.Id == releaseId && r.ProjectId == projectId);
 
-    private static bool HasRole(List<ProjectMember> members, Guid userId, Role role) =>
-        members.Any(m => m.UserId == userId && m.Roles.Contains(role));
+    private static bool HasRole(List<ProjectMembership> members, Guid userId, Role role) =>
+        members.Any(m => m.UserId == userId && m.HasRole(role));
 
     private bool Track(Bug bug, Guid actorId, string field, string? oldValue, string? newValue)
     {
@@ -440,7 +442,7 @@ public class BugsService(AppDbContext db) : IBugsService
         {
             Id = Guid.NewGuid(),
             BugId = bug.Id,
-            UserId = actorId,
+            InitiatorId = actorId,
             Field = field,
             OldValue = oldValue,
             NewValue = newValue,
@@ -469,7 +471,6 @@ public class BugsService(AppDbContext db) : IBugsService
             {
                 Id = Guid.NewGuid(),
                 RecipientId = recipientId,
-                InitiatorId = actorId,
                 BugId = bug.Id,
                 Message = $"Баг #{bug.Number} «{bug.Title}»: {text}",
                 Read = false,

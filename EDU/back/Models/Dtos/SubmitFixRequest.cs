@@ -1,4 +1,6 @@
-﻿namespace EDU.Models.Dtos;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace EDU.Models.Dtos;
 
 public record SubmitFixRequest(
     [Required] Guid? ReleaseId,

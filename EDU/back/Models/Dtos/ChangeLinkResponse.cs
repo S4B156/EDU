@@ -1,3 +1,5 @@
-﻿namespace EDU.Models.Dtos;
+﻿using EDU.Models.Enums;
 
-public record ChangeLinkResponse(LinkType Type, string Url);
+namespace EDU.Models.Dtos;
+
+public record ChangeLinkResponse(ChangeLinkType Type, string Url);
