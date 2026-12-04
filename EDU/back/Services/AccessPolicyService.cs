@@ -1,6 +1,7 @@
 ﻿using EDU.Data;
 using EDU.Models;
 using EDU.Models.Enums;
+using EDU.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace EDU.Services;
@@ -30,6 +31,20 @@ public class AccessPolicyService(AppDbContext db) : IAccessPolicy
         return project.Archived
             ? ProjectOperationStatus.ProjectArchived
             : ProjectOperationStatus.Success;
+    }
+
+    public async Task<ProjectOperationStatus> CanUnarchiveProjectAsync(Guid projectId, Guid userId)
+    {
+        var project = await LoadProjectAsync(projectId);
+        if (project == null)
+            return ProjectOperationStatus.NotFound;
+
+        if (!project.HasRole(userId, Role.Manager))
+            return ProjectOperationStatus.Forbidden;
+
+        return project.Archived
+            ? ProjectOperationStatus.Success
+            : ProjectOperationStatus.InvalidOperation;
     }
 
     public async Task<ProjectOperationStatus> CanCreateBugAsync(Guid projectId, Guid userId)
@@ -105,7 +120,35 @@ public class AccessPolicyService(AppDbContext db) : IAccessPolicy
         if (context == null)
             return ProjectOperationStatus.NotFound;
 
-        return CheckMemberInActiveProject(context.Project, userId);
+        return CheckRoleInActiveProject(context.Project, userId, Role.Tester);
+    }
+
+    public async Task<ProjectOperationStatus> CanDeleteAttachmentAsync(Guid bugId, Guid attachmentId, Guid userId)
+    {
+        var context = await LoadBugContextAsync(bugId);
+        if (context == null)
+            return ProjectOperationStatus.NotFound;
+
+        var isManager = context.Project.HasRole(userId, Role.Manager);
+        var isTester = context.Project.HasRole(userId, Role.Tester);
+        if (!isManager && !isTester)
+            return ProjectOperationStatus.Forbidden;
+
+        if (context.Project.Archived)
+            return ProjectOperationStatus.ProjectArchived;
+
+        var uploaderId = await db.BugAttachments
+            .AsNoTracking()
+            .Where(a => a.Id == attachmentId && a.BugId == bugId)
+            .Select(a => (Guid?)a.UploadedById)
+            .FirstOrDefaultAsync();
+
+        if (uploaderId == null)
+            return ProjectOperationStatus.NotFound;
+
+        return isManager || uploaderId == userId
+            ? ProjectOperationStatus.Success
+            : ProjectOperationStatus.Forbidden;
     }
 
     public async Task<ProjectOperationStatus> CanPlanBugAsync(Guid bugId, Guid userId)
