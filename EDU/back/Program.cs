@@ -1,10 +1,11 @@
-using System.Text;
 using EDU.Data;
 using EDU.Options;
 using EDU.Services;
+using EDU.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,7 +44,8 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IProjects, ProjectsService>();
 builder.Services.AddScoped<INotifications, NotificationsService>();
-
+builder.Services.AddScoped<IAccessPolicy, AccessPolicyService>();
+builder.Services.AddScoped<IBugsService, BugsService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
