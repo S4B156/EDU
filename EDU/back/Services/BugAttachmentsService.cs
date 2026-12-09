@@ -2,24 +2,19 @@ using EDU.Data;
 using EDU.Models;
 using EDU.Models.Dtos;
 using EDU.Models.Enums;
+using EDU.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace EDU.Services;
 
-public class BugAttachmentsService(AppDbContext db) : IBugAttachments
+public class BugAttachmentsService(AppDbContext db, IAccessPolicy policy) : IBugAttachments
 {
     public async Task<(AttachmentOperationStatus Status, AttachmentResponse? Attachment)> AddAsync(
         Guid bugId, Guid actorId, string? fileName, byte[] data)
     {
-        var access = await GetAccessAsync(bugId, actorId);
-        if (access == null)
-            return (AttachmentOperationStatus.NotFound, null);
-
-        if (!access.Roles.Contains(Role.Tester))
-            return (AttachmentOperationStatus.Forbidden, null);
-
-        if (access.Archived)
-            return (AttachmentOperationStatus.ProjectArchived, null);
+        var access = await policy.CanAttachToBugAsync(bugId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return (ToStatus(access), null);
 
         if (data.Length == 0)
             return (AttachmentOperationStatus.InvalidFile, null);
@@ -64,12 +59,9 @@ public class BugAttachmentsService(AppDbContext db) : IBugAttachments
     public async Task<(AttachmentOperationStatus Status, List<AttachmentResponse>? Attachments)> GetListAsync(
         Guid bugId, Guid userId)
     {
-        var access = await GetAccessAsync(bugId, userId);
-        if (access == null)
-            return (AttachmentOperationStatus.NotFound, null);
-
-        if (!access.IsMember)
-            return (AttachmentOperationStatus.Forbidden, null);
+        var access = await policy.CanViewBugAsync(bugId, userId);
+        if (access != ProjectOperationStatus.Success)
+            return (ToStatus(access), null);
 
         var items = await db.BugAttachments
             .AsNoTracking()
@@ -93,12 +85,9 @@ public class BugAttachmentsService(AppDbContext db) : IBugAttachments
     public async Task<(AttachmentOperationStatus Status, AttachmentFile? File)> GetFileAsync(
         Guid bugId, Guid attachmentId, Guid userId)
     {
-        var access = await GetAccessAsync(bugId, userId);
-        if (access == null)
-            return (AttachmentOperationStatus.NotFound, null);
-
-        if (!access.IsMember)
-            return (AttachmentOperationStatus.Forbidden, null);
+        var access = await policy.CanViewBugAsync(bugId, userId);
+        if (access != ProjectOperationStatus.Success)
+            return (ToStatus(access), null);
 
         var file = await db.BugAttachments
             .AsNoTracking()
@@ -113,48 +102,22 @@ public class BugAttachmentsService(AppDbContext db) : IBugAttachments
 
     public async Task<AttachmentOperationStatus> DeleteAsync(Guid bugId, Guid attachmentId, Guid actorId)
     {
-        var access = await GetAccessAsync(bugId, actorId);
-        if (access == null)
-            return AttachmentOperationStatus.NotFound;
-
-        var isManager = access.Roles.Contains(Role.Manager);
-        var isTester = access.Roles.Contains(Role.Tester);
-        if (!isManager && !isTester)
-            return AttachmentOperationStatus.Forbidden;
-
-        if (access.Archived)
-            return AttachmentOperationStatus.ProjectArchived;
-
-        var uploaderId = await db.BugAttachments
-            .Where(a => a.Id == attachmentId && a.BugId == bugId)
-            .Select(a => (Guid?)a.UploadedById)
-            .FirstOrDefaultAsync();
-
-        if (uploaderId == null)
-            return AttachmentOperationStatus.NotFound;
-
-        if (!isManager && uploaderId != actorId)
-            return AttachmentOperationStatus.Forbidden;
+        var access = await policy.CanDeleteAttachmentAsync(bugId, attachmentId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return ToStatus(access);
 
         await db.BugAttachments.Where(a => a.Id == attachmentId).ExecuteDeleteAsync();
 
         return AttachmentOperationStatus.Success;
     }
 
-    private async Task<BugAccess?> GetAccessAsync(Guid bugId, Guid userId) =>
-        await db.Projects
-            .AsNoTracking()
-            .Where(p => p.Bugs.Any(b => b.Id == bugId))
-            .Select(p => new BugAccess
-            {
-                Archived = p.Archived,
-                IsMember = p.Members.Any(m => m.UserId == userId),
-                Roles = p.Members
-                    .Where(m => m.UserId == userId)
-                    .Select(m => m.Roles)
-                    .FirstOrDefault() ?? new List<Role>()
-            })
-            .FirstOrDefaultAsync();
+    private static AttachmentOperationStatus ToStatus(ProjectOperationStatus status) => status switch
+    {
+        ProjectOperationStatus.Success => AttachmentOperationStatus.Success,
+        ProjectOperationStatus.NotFound => AttachmentOperationStatus.NotFound,
+        ProjectOperationStatus.ProjectArchived => AttachmentOperationStatus.ProjectArchived,
+        _ => AttachmentOperationStatus.Forbidden
+    };
 
     private static string NormalizeName(string? fileName)
     {
@@ -181,12 +144,5 @@ public class BugAttachmentsService(AppDbContext db) : IBugAttachments
             return "image/webp";
 
         return null;
-    }
-
-    private sealed class BugAccess
-    {
-        public bool IsMember { get; init; }
-        public bool Archived { get; init; }
-        public List<Role> Roles { get; init; } = [];
     }
 }

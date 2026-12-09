@@ -2,11 +2,12 @@
 using EDU.Models;
 using EDU.Models.Dtos;
 using EDU.Models.Enums;
+using EDU.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace EDU.Services;
 
-public class ProjectsService(AppDbContext db) : IProjects
+public class ProjectsService(AppDbContext db, IAccessPolicy policy) : IProjects
 {
     public async Task<(ProjectOperationStatus Status, ProjectDetailsResponse? Project)> CreateProjectAsync(
         Guid creatorId, CreateProjectRequest request)
@@ -72,12 +73,13 @@ public class ProjectsService(AppDbContext db) : IProjects
     public async Task<(ProjectOperationStatus Status, ProjectDetailsResponse? Project)> GetProjectByIdAsync(
         Guid projectId, Guid userId)
     {
+        var access = await policy.CanViewProjectAsync(projectId, userId);
+        if (access != ProjectOperationStatus.Success)
+            return (access, null);
+
         var project = await LoadProjectGraphAsync(projectId, asNoTracking: true);
         if (project == null)
             return (ProjectOperationStatus.NotFound, null);
-
-        if (!project.IsMember(userId))
-            return (ProjectOperationStatus.Forbidden, null);
 
         return (ProjectOperationStatus.Success, MapToDetails(project));
     }
@@ -85,15 +87,13 @@ public class ProjectsService(AppDbContext db) : IProjects
     public async Task<(ProjectOperationStatus Status, ProjectDetailsResponse? Project)> UpdateProjectAsync(
         Guid projectId, Guid actorId, UpdateProjectRequest request)
     {
+        var access = await policy.CanManageProjectAsync(projectId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return (access, null);
+
         var project = await LoadProjectGraphAsync(projectId);
         if (project == null)
             return (ProjectOperationStatus.NotFound, null);
-
-        if (!project.HasRole(actorId, Role.Manager))
-            return (ProjectOperationStatus.Forbidden, null);
-
-        if (project.Archived)
-            return (ProjectOperationStatus.ProjectArchived, null);
 
         var newName = request.Name!.Trim();
         if (!string.Equals(project.Name, newName, StringComparison.Ordinal) &&
@@ -110,18 +110,13 @@ public class ProjectsService(AppDbContext db) : IProjects
 
     public async Task<ProjectOperationStatus> ArchiveProjectAsync(Guid projectId, Guid actorId)
     {
-        var project = await db.Projects
-            .Include(p => p.Members)
-            .FirstOrDefaultAsync(p => p.Id == projectId);
+        var access = await policy.CanManageProjectAsync(projectId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return access;
 
+        var project = await db.Projects.FirstOrDefaultAsync(p => p.Id == projectId);
         if (project == null)
             return ProjectOperationStatus.NotFound;
-
-        if (!project.HasRole(actorId, Role.Manager))
-            return ProjectOperationStatus.Forbidden;
-
-        if (project.Archived)
-            return ProjectOperationStatus.ProjectArchived;
 
         project.Archive();
         await db.SaveChangesAsync();
@@ -131,18 +126,13 @@ public class ProjectsService(AppDbContext db) : IProjects
 
     public async Task<ProjectOperationStatus> UnarchiveProjectAsync(Guid projectId, Guid actorId)
     {
-        var project = await db.Projects
-            .Include(p => p.Members)
-            .FirstOrDefaultAsync(p => p.Id == projectId);
+        var access = await policy.CanUnarchiveProjectAsync(projectId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return access;
 
+        var project = await db.Projects.FirstOrDefaultAsync(p => p.Id == projectId);
         if (project == null)
             return ProjectOperationStatus.NotFound;
-
-        if (!project.HasRole(actorId, Role.Manager))
-            return ProjectOperationStatus.Forbidden;
-
-        if (!project.Archived)
-            return ProjectOperationStatus.InvalidOperation;
 
         project.Unarchive();
         await db.SaveChangesAsync();
@@ -157,6 +147,10 @@ public class ProjectsService(AppDbContext db) : IProjects
         if (distinctRoles.Count == 0)
             return (ProjectOperationStatus.InvalidOperation, null);
 
+        var access = await policy.CanManageProjectAsync(projectId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return (access, null);
+
         var project = await db.Projects
             .Include(p => p.Members)
                 .ThenInclude(m => m.User)
@@ -164,12 +158,6 @@ public class ProjectsService(AppDbContext db) : IProjects
 
         if (project == null)
             return (ProjectOperationStatus.NotFound, null);
-
-        if (!project.HasRole(actorId, Role.Manager))
-            return (ProjectOperationStatus.Forbidden, null);
-
-        if (project.Archived)
-            return (ProjectOperationStatus.ProjectArchived, null);
 
         if (project.IsMember(request.UserId))
             return (ProjectOperationStatus.AlreadyExists, null);
@@ -192,6 +180,10 @@ public class ProjectsService(AppDbContext db) : IProjects
         if (distinctRoles.Count == 0)
             return (ProjectOperationStatus.InvalidOperation, null);
 
+        var access = await policy.CanManageProjectAsync(projectId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return (access, null);
+
         var project = await db.Projects
             .Include(p => p.Members)
                 .ThenInclude(m => m.User)
@@ -199,12 +191,6 @@ public class ProjectsService(AppDbContext db) : IProjects
 
         if (project == null)
             return (ProjectOperationStatus.NotFound, null);
-
-        if (!project.HasRole(actorId, Role.Manager))
-            return (ProjectOperationStatus.Forbidden, null);
-
-        if (project.Archived)
-            return (ProjectOperationStatus.ProjectArchived, null);
 
         var membership = project.Members.FirstOrDefault(m => m.UserId == targetUserId);
         if (membership == null)
@@ -223,18 +209,16 @@ public class ProjectsService(AppDbContext db) : IProjects
 
     public async Task<ProjectOperationStatus> RemoveMemberAsync(Guid projectId, Guid actorId, Guid targetUserId)
     {
+        var access = await policy.CanManageProjectAsync(projectId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return access;
+
         var project = await db.Projects
             .Include(p => p.Members)
             .FirstOrDefaultAsync(p => p.Id == projectId);
 
         if (project == null)
             return ProjectOperationStatus.NotFound;
-
-        if (!project.HasRole(actorId, Role.Manager))
-            return ProjectOperationStatus.Forbidden;
-
-        if (project.Archived)
-            return ProjectOperationStatus.ProjectArchived;
 
         var membership = project.Members.FirstOrDefault(m => m.UserId == targetUserId);
         if (membership == null)
@@ -252,19 +236,16 @@ public class ProjectsService(AppDbContext db) : IProjects
     public async Task<(ProjectOperationStatus Status, ReleaseResponse? Release)> AddReleaseAsync(
         Guid projectId, Guid actorId, CreateReleaseRequest request)
     {
+        var access = await policy.CanManageProjectAsync(projectId, actorId);
+        if (access != ProjectOperationStatus.Success)
+            return (access, null);
+
         var project = await db.Projects
-            .Include(p => p.Members)
             .Include(p => p.Releases)
             .FirstOrDefaultAsync(p => p.Id == projectId);
 
         if (project == null)
             return (ProjectOperationStatus.NotFound, null);
-
-        if (!project.HasRole(actorId, Role.Manager))
-            return (ProjectOperationStatus.Forbidden, null);
-
-        if (project.Archived)
-            return (ProjectOperationStatus.ProjectArchived, null);
 
         var version = request.Version!.Trim();
         if (project.Releases.Any(r => r.Version.Equals(version, StringComparison.OrdinalIgnoreCase)))
@@ -280,17 +261,17 @@ public class ProjectsService(AppDbContext db) : IProjects
     public async Task<(ProjectOperationStatus Status, List<ReleaseResponse>? Releases)> GetReleasesAsync(
         Guid projectId, Guid userId)
     {
+        var access = await policy.CanViewProjectAsync(projectId, userId);
+        if (access != ProjectOperationStatus.Success)
+            return (access, null);
+
         var project = await db.Projects
             .AsNoTracking()
-            .Include(p => p.Members)
             .Include(p => p.Releases)
             .FirstOrDefaultAsync(p => p.Id == projectId);
 
         if (project == null)
             return (ProjectOperationStatus.NotFound, null);
-
-        if (!project.IsMember(userId))
-            return (ProjectOperationStatus.Forbidden, null);
 
         var releases = project.Releases
             .OrderByDescending(r => r.ReleaseDate)
