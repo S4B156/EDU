@@ -23,6 +23,7 @@
           <span class="profile-name">Имя Ф.</span>
           <span class="profile-role" id="roleLabel">Тестировщик</span>
         </div>
+        <button class="button" type="button" id="logoutBtn">Выйти</button>
       </div>
     </header>
     <div class="workspace">
@@ -38,7 +39,7 @@
         </div>
       </nav>
       <main class="content">
-        <form class="ticket-form" action="tickets.html" method="get">
+        <form class="ticket-form" id="createTicketForm" novalidate>
           <div class="breadcrumbs">
             <a href="tickets.html">Тикеты</a>
             <span>›</span>
@@ -50,17 +51,20 @@
               <p class="page-description">Зафиксируйте проблему так, чтобы её можно было воспроизвести и проверить</p>
             </div>
           </div>
+
+          <div id="formError" style="display: none; margin-bottom: 16px; padding: 12px 16px; border-radius: 8px; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;"></div>
+
           <div class="editor">
             <div class="main-column">
               <section class="card">
                 <h2 class="card-title">1. Проблема</h2>
                 <div class="field">
                   <label class="field-label" for="title">Название *</label>
-                  <input class="control" id="title" name="title" placeholder="Текст" required>
+                  <input class="control" id="title" name="title" placeholder="Кратко опишите суть бага" required>
                 </div>
                 <div class="field">
                   <label class="field-label" for="description">Описание проблемы *</label>
-                  <textarea class="control" id="description" name="description" placeholder="Текст" required></textarea>
+                  <textarea class="control" id="description" name="description" placeholder="Подробное описание поведения системы" required></textarea>
                 </div>
               </section>
               <section class="card">
@@ -81,11 +85,12 @@
                 </div>
                 <div class="field">
                   <span class="field-label">Вложения</span>
-                  <label class="dropzone" for="attachments">
+                  <label class="dropzone" for="attachments" id="dropzone">
                     <svg class="dropzone-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
-                    <span>Перетащите файлы или выберите на компьютере</span>
+                    <span id="dropzoneText">Перетащите файлы или выберите на компьютере</span>
                   </label>
                   <input class="visually-hidden" id="attachments" name="attachments" type="file" multiple>
+                  <ul id="attachmentsList" style="margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted, #6b7280);"></ul>
                 </div>
               </section>
             </div>
@@ -93,49 +98,50 @@
               <section class="card">
                 <h2 class="card-title">Параметры тикета</h2>
                 <div class="field">
-                  <label class="field-label" for="project">Проект *</label>
+                  <label class="field-label" for="project">Проект (ПО) *</label>
                   <select class="control" id="project" name="project" required>
-                    <option value="Marketplace" selected>Marketplace</option>
-                    <option value="NeMarketplace">NeMarketplace</option>
+                    <option value="" disabled selected>Загрузка проектов...</option>
                   </select>
                 </div>
                 <div class="field">
                   <label class="field-label" for="status">Статус *</label>
-                  <select class="control" id="status" name="status" required>
-                    <option value="fix" selected>Требует исправления</option>
+                  <select class="control" id="status" name="status" disabled>
+                    <option value="RequiresFix" selected>Требует исправления</option>
                   </select>
                 </div>
                 <div class="field">
                   <label class="field-label" for="priority">Приоритет *</label>
                   <select class="control" id="priority" name="priority" required>
-                    <option value="High">Высокий</option>
-                    <option value="Medium" selected>Средний</option>
-                    <option value="Low">Низкий</option>
+                    <option value="2">Высокий</option>
+                    <option value="1" selected>Средний</option>
+                    <option value="0">Низкий</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label class="field-label" for="software">ПО *</label>
-                  <select class="control" id="software" name="software" required>
-                    <option value="" disabled selected>Выберите ПО</option>
-                    <option value="server">Сервер</option>
-                    <option value="web">Веб-клиент</option>
+                  <label class="field-label" for="severity">Серьёзность (Severity) *</label>
+                  <select class="control" id="severity" name="severity" required>
+                    <option value="2">Критическая</option>
+                    <option value="1" selected>Значительная</option>
+                    <option value="0">Незначительная</option>
                   </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="environment">Окружение *</label>
+                  <input class="control" id="environment" name="environment" placeholder="Например: Web, Chrome 131 / Windows 11" required>
                 </div>
                 <div class="field">
                   <label class="field-label" for="release">Релиз обнаружения *</label>
-                  <select class="control" id="release" name="release" required>
-                    <option value="" disabled selected>Выберите релиз</option>
-                    <option value="1.2.2">v1.2.2</option>
-                    <option value="1.2.3">v1.2.3</option>
+                  <select class="control" id="release" name="release" required disabled>
+                    <option value="" disabled selected>Сначала выберите проект</option>
                   </select>
                 </div>
                 <div class="field">
                   <label class="field-label" for="deadline">Дедлайн</label>
-                  <input class="control" id="deadline" name="deadline" type="date">
+                  <input class="control" id="deadline" name="deadline" type="date" disabled title="Дедлайн назначает менеджер после создания тикета">
                 </div>
               </section>
               <div class="actions">
-                <button class="button button-primary button-block" type="submit">+ Создать тикет</button>
+                <button class="button button-primary button-block" type="submit" id="submitBtn">+ Создать тикет</button>
                 <a class="button button-block" href="tickets.html">Отмена</a>
               </div>
             </div>
@@ -145,6 +151,9 @@
     </div>
   </div>
 
+  <script src="api.js"></script>
+  <script src="session.js"></script>
   <script src="role.js"></script>
+  <script src="create-ticket.js"></script>
 </body>
 </html>
