@@ -1,16 +1,15 @@
 (() => {
+  const API_BASE_URL = "https://edu-production-aa1b23c0.up.railway.app";
 
-  const API_BASE_URL = 'http://localhost:5000';
-
-  const ACCESS_KEY = 'edu_access_token';
-  const REFRESH_KEY = 'edu_refresh_token';
+  const ACCESS_KEY = "edu_access_token";
+  const REFRESH_KEY = "edu_refresh_token";
 
   let refreshInFlight = null;
 
   class ApiError extends Error {
     constructor(status, message, fieldErrors = null) {
       super(message);
-      this.name = 'ApiError';
+      this.name = "ApiError";
       this.status = status;
       this.fieldErrors = fieldErrors;
     }
@@ -23,7 +22,7 @@
       const access = tokens.accessToken ?? tokens.AccessToken;
       const refresh = tokens.refreshToken ?? tokens.RefreshToken;
       if (!access || !refresh) {
-        throw new Error('Сервер вернул некорректные токены');
+        throw new Error("Сервер вернул некорректные токены");
       }
       localStorage.setItem(ACCESS_KEY, access);
       localStorage.setItem(REFRESH_KEY, refresh);
@@ -41,20 +40,19 @@
     let data = null;
     try {
       data = await response.json();
-    } catch {
-    }
+    } catch {}
 
     if (data) {
-      if (typeof data.error === 'string' && data.error.trim()) {
+      if (typeof data.error === "string" && data.error.trim()) {
         return new ApiError(response.status, data.error);
       }
-      if (data.errors && typeof data.errors === 'object') {
+      if (data.errors && typeof data.errors === "object") {
         const messages = Object.values(data.errors).flat();
         if (messages.length > 0) {
-          return new ApiError(response.status, messages.join(' '), data.errors);
+          return new ApiError(response.status, messages.join(" "), data.errors);
         }
       }
-      if (typeof data.title === 'string') {
+      if (typeof data.title === "string") {
         return new ApiError(response.status, data.title);
       }
     }
@@ -76,8 +74,8 @@
 
       try {
         const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ refreshToken }),
         });
 
@@ -100,17 +98,27 @@
   }
 
   async function request(path, options = {}) {
-    const { auth = true, _retry = false, headers = {}, body, ...rest } = options;
+    const {
+      auth = true,
+      _retry = false,
+      headers = {},
+      body,
+      ...rest
+    } = options;
 
     const finalHeaders = new Headers(headers);
-    if (body && !(body instanceof FormData) && !finalHeaders.has('Content-Type')) {
-      finalHeaders.set('Content-Type', 'application/json');
+    if (
+      body &&
+      !(body instanceof FormData) &&
+      !finalHeaders.has("Content-Type")
+    ) {
+      finalHeaders.set("Content-Type", "application/json");
     }
 
     if (auth) {
       const token = storage.getAccessToken();
       if (token) {
-        finalHeaders.set('Authorization', `Bearer ${token}`);
+        finalHeaders.set("Authorization", `Bearer ${token}`);
       }
     }
 
@@ -146,16 +154,16 @@
     refreshTokens,
 
     async register({ name, email, password }) {
-      return request('/api/auth/register', {
-        method: 'POST',
+      return request("/api/auth/register", {
+        method: "POST",
         auth: false,
         body: JSON.stringify({ name, email, password }),
       });
     },
 
     async login({ email, password }) {
-      const tokens = await request('/api/auth/login', {
-        method: 'POST',
+      const tokens = await request("/api/auth/login", {
+        method: "POST",
         auth: false,
         body: JSON.stringify({ email, password }),
       });
@@ -167,29 +175,28 @@
       const refreshToken = storage.getRefreshToken();
       try {
         if (refreshToken) {
-          await request('/api/auth/logout', {
-            method: 'POST',
+          await request("/api/auth/logout", {
+            method: "POST",
             auth: false,
             body: JSON.stringify({ refreshToken }),
           });
         }
       } catch {
-
       } finally {
         storage.clear();
       }
     },
 
     async me() {
-      const raw = await request('/api/auth/me', {
-        method: 'GET',
+      const raw = await request("/api/auth/me", {
+        method: "GET",
         auth: true,
       });
       return {
         id: raw.id ?? raw.Id,
-        name: raw.name ?? raw.Name ?? '',
-        email: raw.email ?? raw.Email ?? '',
-        registeredAt: raw.registeredAt ?? raw.RegisteredAt ?? '',
+        name: raw.name ?? raw.Name ?? "",
+        email: raw.email ?? raw.Email ?? "",
+        registeredAt: raw.registeredAt ?? raw.RegisteredAt ?? "",
       };
     },
   };
