@@ -72,7 +72,7 @@
 
   function getPriorityMeta(raw) {
     const val = String(raw ?? '').toLowerCase();
-    if (val === '2' || val === '3' || val === 'high' || val === 'critical' || val === 'высокий') {
+    if (val === '0' || val === '3' || val === 'high' || val === 'critical' || val === 'высокий') {
       return { label: 'Высокий', cls: 'priority-high' };
     }
     if (val === '1' || val === 'medium' || val === 'средний') {
