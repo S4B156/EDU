@@ -66,7 +66,7 @@
   async function apiRequest(path, options = {}, retried = false) {
     const isFormData = options.body instanceof FormData;
     const client = window.api || window.EduApi;
-    if (!isFormData && client && typeof client.request === 'function') {
+    if (client && typeof client.request === 'function') {
       return client.request(path, options);
     }
 

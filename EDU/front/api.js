@@ -101,6 +101,7 @@
     const {
       auth = true,
       _retry = false,
+      responseType,
       headers = {},
       body,
       ...rest
@@ -142,6 +143,8 @@
     if (response.status === 204) {
       return null;
     }
+
+    if (responseType === "blob") return response.blob();
 
     const text = await response.text();
     return text ? JSON.parse(text) : null;

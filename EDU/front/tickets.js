@@ -82,20 +82,27 @@
   }
 
   function getStatusMeta(raw) {
+    // Соответствует enum на бэкенде: New=0, Planned=1, InProgress=2, InReview=3, Closed=4, Rejected=5
     const val = String(raw ?? '').toLowerCase();
-    if (val === '2' || val === 'readyfortesting' || val === 'готово к тестированию') {
-      return { label: 'Готово к тестированию', cls: 'badge badge-success' };
+    if (val === '0' || val === 'new' || val === 'новый') {
+      return { label: 'Новый', cls: 'badge badge-warning' };
     }
-    if (val === '0' || val === 'requiresfix' || val === 'требует исправления') {
-      return { label: 'Требует исправления', cls: 'badge badge-warning' };
+    if (val === '1' || val === 'planned' || val === 'запланирован') {
+      return { label: 'Запланирован', cls: 'badge badge-primary' };
     }
-    if (val === '3' || val === 'closed' || val === 'закрыт') {
+    if (val === '2' || val === 'inprogress' || val === 'в работе') {
+      return { label: 'В работе', cls: 'badge badge-primary' };
+    }
+    if (val === '3' || val === 'inreview' || val === 'на проверке') {
+      return { label: 'На проверке', cls: 'badge badge-success' };
+    }
+    if (val === '4' || val === 'closed' || val === 'закрыт') {
       return { label: 'Закрыт', cls: 'badge' };
     }
-    if (val === '4' || val === 'rejected' || val === 'отклонён' || val === 'отклонен') {
+    if (val === '5' || val === 'rejected' || val === 'отклонён' || val === 'отклонен') {
       return { label: 'Отклонён', cls: 'badge badge-danger' };
     }
-    return { label: 'В работе', cls: 'badge badge-primary' };
+    return { label: String(raw ?? '—'), cls: 'badge' };
   }
 
   async function tryRefreshTokens() {

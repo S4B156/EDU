@@ -250,7 +250,7 @@
     }
     const btnReopen = els.btnReopen();
     if (btnReopen) {
-      btnReopen.style.display = isManager && isTerminal ? '' : 'none';
+      btnReopen.style.display = isTester && isTerminal ? '' : 'none';
     }
 
     const btnTake = els.btnTakeBug();
@@ -280,15 +280,53 @@
           ? `<button type="button" class="link-danger" data-delete-att="${escapeHtml(att.id)}" style="margin-left: 12px;">✕</button>`
           : '';
         return `
-          <div class="file-item" style="display: flex; justify-content: space-between; align-items: center;">
-            <button type="button" class="button" data-download-att="${escapeHtml(att.id)}" data-att-name="${escapeHtml(att.fileName)}" style="padding: 4px 10px; font-size: 13px;">
-              📎 ${escapeHtml(att.fileName)} · ${kb} КБ
-            </button>
+          <div class="file-item" style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+              <img data-preview-att="${escapeHtml(att.id)}" alt="${escapeHtml(att.fileName)}"
+                style="width: 72px; height: 72px; object-fit: cover; border-radius: 6px; background: rgba(128,128,128,.15); cursor: zoom-in; flex-shrink: 0;" />
+              <button type="button" class="button" data-download-att="${escapeHtml(att.id)}" data-att-name="${escapeHtml(att.fileName)}" style="padding: 4px 10px; font-size: 13px;">
+                📎 ${escapeHtml(att.fileName)} · ${kb} КБ
+              </button>
+            </div>
             ${delBtn}
           </div>
         `;
       })
       .join('');
+
+    loadAttachmentPreviews();
+  }
+
+  const attachmentBlobUrls = new Map();
+
+  async function fetchAttachmentBlob(attachmentId) {
+    return EduApi.request(
+      `/api/bugs/${encodeURIComponent(state.bugId)}/attachments/${encodeURIComponent(attachmentId)}`,
+      { responseType: 'blob' }
+    );
+  }
+
+  async function getAttachmentUrl(attachmentId) {
+    if (!attachmentBlobUrls.has(attachmentId)) {
+      attachmentBlobUrls.set(attachmentId, fetchAttachmentBlob(attachmentId).then((b) => URL.createObjectURL(b)));
+    }
+    try {
+      return await attachmentBlobUrls.get(attachmentId);
+    } catch (err) {
+      attachmentBlobUrls.delete(attachmentId);
+      throw err;
+    }
+  }
+
+  function loadAttachmentPreviews() {
+    document.querySelectorAll('img[data-preview-att]').forEach(async (img) => {
+      try {
+        img.src = await getAttachmentUrl(img.dataset.previewAtt);
+      } catch (err) {
+        img.style.display = 'none';
+        console.error('Не удалось загрузить превью вложения:', err);
+      }
+    });
   }
 
   function formatHistoryText(entry) {
@@ -702,15 +740,7 @@
 
   async function downloadAttachment(attachmentId, fileName) {
     try {
-      const token = EduApi.storage.getAccessToken();
-      const res = await fetch(
-        `http://localhost:5000/api/bugs/${encodeURIComponent(state.bugId)}/attachments/${encodeURIComponent(attachmentId)}`,
-        {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        }
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
+      const blob = await fetchAttachmentBlob(attachmentId);
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -745,6 +775,12 @@
     });
 
     els.attachmentsList()?.addEventListener('click', async (e) => {
+      const preview = e.target.closest('img[data-preview-att]');
+      if (preview && preview.src) {
+        window.open(preview.src, '_blank', 'noopener');
+        return;
+      }
+
       const dlBtn = e.target.closest('[data-download-att]');
       if (dlBtn) {
         await downloadAttachment(dlBtn.dataset.downloadAtt, dlBtn.dataset.attName);
