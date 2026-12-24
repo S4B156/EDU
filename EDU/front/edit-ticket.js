@@ -246,8 +246,14 @@
 
     const btnReject = els.btnReject();
     if (btnReject) {
-      btnReject.style.display = isManager && !isTerminal ? '' : 'none';
+      const canReject =
+          (isDeveloper || isManager) &&
+          state.project?.archived === false &&
+          (status === 0 || status === 1 || status === 2);
+
+      btnReject.style.display = canReject ? '' : 'none';
     }
+
     const btnReopen = els.btnReopen();
     if (btnReopen) {
       btnReopen.style.display = isManager && isTerminal ? '' : 'none';

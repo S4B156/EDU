@@ -239,6 +239,9 @@ public class AccessPolicyService(AppDbContext db) : IAccessPolicy
             return ProjectOperationStatus.NotFound;
 
         var status = CheckRoleInActiveProject(context.Project, userId, Role.Developer);
+        if (status == ProjectOperationStatus.Forbidden)
+            status = CheckRoleInActiveProject(context.Project, userId, Role.Manager);
+
         if (status != ProjectOperationStatus.Success)
             return status;
 
