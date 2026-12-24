@@ -46,6 +46,7 @@ builder.Services.AddScoped<IProjects, ProjectsService>();
 builder.Services.AddScoped<INotifications, NotificationsService>();
 builder.Services.AddScoped<IAccessPolicy, AccessPolicyService>();
 builder.Services.AddScoped<IBugsService, BugsService>();
+builder.Services.AddScoped<IBugAttachments, BugAttachmentsService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 

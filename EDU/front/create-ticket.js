@@ -66,7 +66,7 @@
   async function apiRequest(path, options = {}, retried = false) {
     const isFormData = options.body instanceof FormData;
     const client = window.api || window.EduApi;
-    if (!isFormData && client && typeof client.request === 'function') {
+    if (client && typeof client.request === 'function') {
       return client.request(path, options);
     }
 
@@ -204,6 +204,7 @@
   async function uploadAttachmentsIfAny(bugId, files) {
     if (!bugId || !files || files.length === 0) return;
 
+    const failed = [];
     for (const file of Array.from(files)) {
       const formData = new FormData();
       formData.append('file', file);
@@ -214,7 +215,12 @@
         });
       } catch (err) {
         console.warn(`Вложение "${file.name}" не загружено:`, err.message);
+        failed.push(`${file.name}: ${err.message}`);
       }
+    }
+
+    if (failed.length) {
+      window.alert(`Тикет создан, но файлы не загрузились:\n${failed.join('\n')}`);
     }
   }
 

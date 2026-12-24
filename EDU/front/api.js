@@ -148,6 +148,7 @@
   }
 
   window.EduApi = {
+    baseUrl: API_BASE_URL,
     ApiError,
     storage,
     request,

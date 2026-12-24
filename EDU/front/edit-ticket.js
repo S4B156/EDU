@@ -704,7 +704,7 @@
     try {
       const token = EduApi.storage.getAccessToken();
       const res = await fetch(
-        `http://localhost:5000/api/bugs/${encodeURIComponent(state.bugId)}/attachments/${encodeURIComponent(attachmentId)}`,
+        `${EduApi.baseUrl}/api/bugs/${encodeURIComponent(state.bugId)}/attachments/${encodeURIComponent(attachmentId)}`,
         {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         }
