@@ -95,10 +95,10 @@
     if (val === '3' || val === 'inreview' || val === 'на проверке') {
       return { label: 'На проверке', cls: 'badge badge-success' };
     }
-    if (val === 'closed' || val === 'закрыт') {
+    if (val === '4' || val === 'closed' || val === 'закрыт') {
       return { label: 'Закрыт', cls: 'badge' };
     }
-    if (val === '4' || val === 'rejected' || val === 'отклонён' || val === 'отклонен') {
+    if (val === 'rejected' || val === 'отклонён' || val === 'отклонен') {
       return { label: 'Отклонён', cls: 'badge badge-danger' };
     }
     return { label: 'В работе', cls: 'badge badge-primary' };
