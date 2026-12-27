@@ -98,7 +98,7 @@
     if (val === '4' || val === 'closed' || val === 'закрыт') {
       return { label: 'Закрыт', cls: 'badge' };
     }
-    if (val === 'rejected' || val === 'отклонён' || val === 'отклонен') {
+    if (val === '5' || val === 'rejected' || val === 'отклонён' || val === 'отклонен') {
       return { label: 'Отклонён', cls: 'badge badge-danger' };
     }
     return { label: 'В работе', cls: 'badge badge-primary' };
