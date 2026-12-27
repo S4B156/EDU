@@ -83,8 +83,8 @@
 
   function getStatusMeta(raw) {
     const val = String(raw ?? '').toLowerCase();
-    if (val === '2' || val === 'readyfortesting' || val === 'готово к тестированию') {
-      return { label: 'Готово к тестированию', cls: 'badge badge-success' };
+    if (val === '2' || val === 'inprogress' || val === 'в работе') {
+      return { label: 'В работе', cls: 'badge badge-primary' };
     }
     if (val === '0' || val === 'requiresfix' || val === 'требует исправления') {
       return { label: 'Требует исправления', cls: 'badge badge-warning' };
