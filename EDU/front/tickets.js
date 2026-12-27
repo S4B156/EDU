@@ -83,6 +83,9 @@
 
   function getStatusMeta(raw) {
     const val = String(raw ?? '').toLowerCase();
+    if (val === '1' || val === 'planned' || val === 'запланирован') {
+      return { label: 'Запланирован', cls: 'badge badge-primary' };
+    }
     if (val === '2' || val === 'inprogress' || val === 'в работе') {
       return { label: 'В работе', cls: 'badge badge-primary' };
     }
