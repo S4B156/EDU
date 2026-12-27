@@ -90,7 +90,7 @@
       return { label: 'В работе', cls: 'badge badge-primary' };
     }
     if (val === '0' || val === 'requiresfix' || val === 'требует исправления') {
-      return { label: 'Требует исправления', cls: 'badge badge-warning' };
+      return { label: 'Новый', cls: 'badge badge-warning' };
     }
     if (val === '3' || val === 'inreview' || val === 'на проверке') {
       return { label: 'На проверке', cls: 'badge badge-success' };
