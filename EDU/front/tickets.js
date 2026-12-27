@@ -89,7 +89,10 @@
     if (val === '0' || val === 'requiresfix' || val === 'требует исправления') {
       return { label: 'Требует исправления', cls: 'badge badge-warning' };
     }
-    if (val === '3' || val === 'closed' || val === 'закрыт') {
+    if (val === '3' || val === 'inreview' || val === 'на проверке') {
+      return { label: 'На проверке', cls: 'badge badge-success' };
+    }
+    if (val === 'closed' || val === 'закрыт') {
       return { label: 'Закрыт', cls: 'badge' };
     }
     if (val === '4' || val === 'rejected' || val === 'отклонён' || val === 'отклонен') {
